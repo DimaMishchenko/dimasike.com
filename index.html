@@ -19,7 +19,7 @@
       body {
         margin: 0;
         min-height: 100svh;
-        padding: clamp(24px, 7vw, 96px);
+        padding: clamp(24px, 5vw, 64px);
       }
 
       main { max-width: 900px; }
@@ -27,8 +27,8 @@
       pre {
         margin: 0;
         font: inherit;
-        font-size: clamp(13px, 2.4vw, 20px);
-        line-height: 1.9;
+        font-size: clamp(14px, 1.5vw, 16px);
+        line-height: 1.8;
         white-space: normal;
         overflow-wrap: anywhere;
         tab-size: 2;
@@ -39,14 +39,14 @@
         display: block;
         position: relative;
         padding-left: 3ch;
-        min-height: 1.9em;
+        min-height: 1.8em;
         white-space: pre-wrap;
       }
       .line-number {
         position: absolute;
         left: 0;
         width: 1ch;
-        color: #858585;
+        color: #686868;
         text-align: right;
         user-select: none;
       }
@@ -58,7 +58,8 @@
       a {
         color: inherit;
         text-decoration: underline;
-        text-decoration-color: #ce917866;
+        text-decoration-color: transparent;
+        text-decoration-thickness: 1px;
         text-underline-offset: 4px;
       }
 
@@ -73,10 +74,10 @@
   <body>
     <main aria-label="Dmytro Mishchenko's personal page">
       <pre><code><span class="line"><span class="line-number" aria-hidden="true">1</span><span class="comment">// dimasike.com</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">2</span><span class="keyword">let</span> <span class="variable">name</span> = <span class="string">"Dmytro Mishchenko"</span></span>
+<span class="line"><span class="line-number" aria-hidden="true">2</span><span class="keyword">let</span> <span class="variable">name</span>   = <span class="string">"Dmytro Mishchenko"</span></span>
 <span class="line"><span class="line-number" aria-hidden="true">3</span></span>
 <span class="line"><span class="line-number" aria-hidden="true">4</span><span class="keyword">let</span> <span class="variable">github</span> = <span class="string">"<a href="https://github.com/DimaMishchenko">github.com/DimaMishchenko</a>"</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">5</span><span class="keyword">let</span> <span class="variable">x</span> = <span class="string">"<a href="https://x.com/dimasike">x.com/dimasike</a>"</span></span></code></pre>
+<span class="line"><span class="line-number" aria-hidden="true">5</span><span class="keyword">let</span> <span class="variable">x</span>      = <span class="string">"<a href="https://x.com/dimasike_">x.com/dimasike_</a>"</span></span></code></pre>
     </main>
   </body>
 </html>
