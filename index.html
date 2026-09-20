@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Dmytro Mishchenko — dimasike.com" />
+    <meta name="color-scheme" content="dark" />
+    <title>Dmytro Mishchenko</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        background: #1e1e1e;
+        color: #d4d4d4;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        padding: clamp(24px, 7vw, 96px);
+      }
+
+      main { max-width: 900px; }
+
+      pre {
+        margin: 0;
+        font: inherit;
+        font-size: clamp(13px, 2.4vw, 20px);
+        line-height: 1.9;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        tab-size: 2;
+      }
+
+      code { font: inherit; }
+      .line {
+        display: block;
+        position: relative;
+        padding-left: 3ch;
+        min-height: 1.9em;
+        white-space: pre-wrap;
+      }
+      .line-number {
+        position: absolute;
+        left: 0;
+        width: 1ch;
+        color: #858585;
+        text-align: right;
+        user-select: none;
+      }
+      .comment { color: #8ba978; }
+      .keyword { color: #569cd6; }
+      .variable { color: #9cdcfe; }
+      .string { color: #ce9178; }
+
+      a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: #ce917866;
+        text-underline-offset: 4px;
+      }
+
+      a:hover { text-decoration-color: currentColor; }
+      a:focus-visible {
+        outline: 2px solid #9cdcfe;
+        outline-offset: 4px;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main aria-label="Dmytro Mishchenko's personal page">
+      <pre><code><span class="line"><span class="line-number" aria-hidden="true">1</span><span class="comment">// dimasike.com</span></span>
+<span class="line"><span class="line-number" aria-hidden="true">2</span><span class="keyword">let</span> <span class="variable">name</span> = <span class="string">"Dmytro Mishchenko"</span></span>
+<span class="line"><span class="line-number" aria-hidden="true">3</span></span>
+<span class="line"><span class="line-number" aria-hidden="true">4</span><span class="keyword">let</span> <span class="variable">github</span> = <span class="string">"<a href="https://github.com/DimaMishchenko">github.com/DimaMishchenko</a>"</span></span>
+<span class="line"><span class="line-number" aria-hidden="true">5</span><span class="keyword">let</span> <span class="variable">x</span> = <span class="string">"<a href="https://x.com/dimasike">x.com/dimasike</a>"</span></span></code></pre>
+    </main>
+  </body>
+</html>
