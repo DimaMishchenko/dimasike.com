@@ -1,89 +1,314 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Dmytro Mishchenko — dimasike.com" />
-    <meta name="color-scheme" content="dark" />
-    <title>Dmytro Mishchenko</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-        background: #1e1e1e;
-        color: #d4d4d4;
+    <base href="./room/" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#eeece6" />
+    <title>Dimasike · Dmytro Mishchenko — iOS apps and Swift tools</title>
+    <meta name="description" content="Explore Dmytro Mishchenko’s 3D room and try the iOS apps and Swift tools he builds as Dimasike, including Currency, Routine and Swift95." />
+    <link rel="canonical" href="https://dimasike.com/" />
+    <link rel="icon" href="../favicon.png?v=2" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="../favicon.png?v=2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dimasike" />
+    <meta property="og:title" content="Dimasike · Dmytro Mishchenko" />
+    <meta property="og:description" content="Step into my 3D room and open the desktop to try Currency, Routine and Swift95." />
+    <meta property="og:url" content="https://dimasike.com/" />
+    <meta property="og:image" content="https://dimasike.com/portfolio.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dimasike’s 3D room with the desk, bookshelves and sofa" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@dimasike_" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://dimasike.com/#website",
+        "url": "https://dimasike.com/",
+        "name": "Dimasike",
+        "alternateName": "Dmytro Mishchenko",
+        "author": {
+          "@type": "Person",
+          "@id": "https://dimasike.com/#dmytro",
+          "name": "Dmytro Mishchenko",
+          "alternateName": "Dimasike",
+          "description": "I build iOS and Mac apps and tools for Swift developers.",
+          "url": "https://dimasike.com/about.html",
+          "sameAs": ["https://github.com/DimaMishchenko", "https://x.com/dimasike_"]
+        }
       }
-
-      * { box-sizing: border-box; }
-
-      body {
-        margin: 0;
-        min-height: 100svh;
-        padding: clamp(24px, 5vw, 64px);
-      }
-
-      main { max-width: 900px; }
-
-      pre {
-        margin: 0;
-        font: inherit;
-        font-size: clamp(14px, 1.5vw, 16px);
-        line-height: 1.8;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        tab-size: 2;
-      }
-
-      code { font: inherit; }
-      .line {
-        display: block;
-        position: relative;
-        padding-left: 4ch;
-        min-height: 1.8em;
-        white-space: pre-wrap;
-      }
-      .line-number {
-        position: absolute;
-        left: 0;
-        width: 2ch;
-        color: #686868;
-        text-align: right;
-        user-select: none;
-      }
-      .comment { color: #8ba978; }
-      .keyword { color: #569cd6; }
-      .variable { color: #9cdcfe; }
-      .string { color: #ce9178; }
-
-      a {
-        color: inherit;
-        text-decoration: underline;
-        text-decoration-color: transparent;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 4px;
-      }
-
-      a:hover { text-decoration-color: currentColor; }
-      a:focus-visible {
-        outline: 2px solid #9cdcfe;
-        outline-offset: 4px;
-        border-radius: 2px;
-      }
-    </style>
+    </script>
+    <script>
+    {
+      // Start the matching room shell before the stylesheets block parsing.
+      const hour = new Date().getHours();
+      const night = hour < 7 || hour >= 18;
+      document.documentElement.dataset.light = night ? 'night' : 'day';
+      document.documentElement.toggleAttribute('data-dusk', !night && (hour < 8 || hour >= 17));
+      const shell = document.createElement('link');
+      shell.id = 'shell-preload';
+      shell.rel = 'preload';
+      shell.as = 'image';
+      shell.fetchPriority = 'high';
+      shell.href = './room-shell' + (night ? '-night' : '') + '.webp?v=12';
+      document.head.append(shell);
+    }
+    </script>
+    <link rel="stylesheet" href="./viewer.css?v=50" />
+    <link rel="stylesheet" href="./inspector.css?v=11" />
+    <link rel="modulepreload" href="./viewer.js?v=184" />
+    <link rel="modulepreload" href="./load-module.js?v=1" />
+    <link rel="modulepreload" href="./viewer.catalog.js?v=16" />
+    <link rel="modulepreload" href="./viewer.navigation.js?v=10" />
+    <link rel="modulepreload" href="./viewer.inventory.js?v=19" />
+    <link rel="modulepreload" href="./viewer.monitor.js?v=5" />
+    <link rel="modulepreload" href="./viewer.model.js?v=15" />
+    <link rel="modulepreload" href="./viewer.render-batch.js?v=14" />
+    <link rel="modulepreload" href="./viewer.lighting.js?v=23" />
+    <link rel="modulepreload" href="./viewer.curtains.js?v=5" />
+    <link rel="modulepreload" href="./viewer.foil.js?v=2" />
   </head>
   <body>
-    <main aria-label="Dmytro Mishchenko's personal page">
-      <pre><code><span class="line"><span class="line-number" aria-hidden="true">1</span><span class="comment">// dimasike.com</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">2</span><span class="keyword">let</span> <span class="variable">name</span>   = <span class="string">"Dmytro Mishchenko"</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">3</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">4</span><span class="keyword">let</span> <span class="variable">github</span> = <span class="string">"<a href="https://github.com/DimaMishchenko">github.com/DimaMishchenko</a>"</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">5</span><span class="keyword">let</span> <span class="variable">x</span>      = <span class="string">"<a href="https://x.com/dimasike_">x.com/dimasike_</a>"</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">6</span><span class="keyword">let</span> <span class="variable">email</span>  = <span class="string">"<a href="mailto:dimasike.dev@gmail.com">dimasike.dev@gmail.com</a>"</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">7</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">8</span><span class="keyword">let</span> <span class="variable">projects</span> = [</span>
-<span class="line"><span class="line-number" aria-hidden="true">9</span>  <span class="string">"<a href="https://currency.dimasike.com">currency.dimasike.com</a>"</span>,</span>
-<span class="line"><span class="line-number" aria-hidden="true">10</span>  <span class="string">"<a href="https://swift95.dimasike.com">swift95.dimasike.com</a>"</span></span>
-<span class="line"><span class="line-number" aria-hidden="true">11</span>]</span></code></pre>
+    <main class="room" data-entry-stage="shell">
+      <img class="poster" id="poster" alt="A cutaway view of Dimasike’s room" />
+      <div class="room-build" aria-hidden="true">
+        <img class="poster" id="poster-shell" alt="" fetchpriority="high" />
+        <img class="room-piece" data-piece="curtains" data-crop="384 160 240 384" alt="" style="--entry-x:-16px;--entry-y:-30px" />
+        <img class="room-piece" data-piece="workout" data-crop="272 256 512 464" alt="" style="--entry-x:-22px;--entry-y:-35px" />
+        <img class="room-piece" data-piece="desk" data-crop="688 272 368 256" alt="" style="--entry-x:16px;--entry-y:-34px" />
+        <img class="room-piece" data-piece="sofa" data-crop="704 480 288 272" alt="" style="--entry-x:23px;--entry-y:-32px" />
+        <img class="room-piece" data-piece="shelves" data-crop="416 496 400 368" alt="" style="--entry-x:-8px;--entry-y:-40px" />
+      </div>
+      <script>
+      {
+        const night = document.documentElement.dataset.light === 'night';
+        document.querySelector('meta[name=theme-color]').content =
+          getComputedStyle(document.documentElement).backgroundColor;
+        // Measure once before the first image paints. The live camera reads
+        // these same two values, including after a phone orientation change.
+        const page = document.querySelector('.room');
+        // Safari's side rail takes about one toolbar of screen width without
+        // reporting a CSS safe inset. The screen and viewport can change in
+        // separate events when the device folds or rotates.
+        function framePoster() {
+          const panelWidth = innerWidth > innerHeight
+            ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+          const inset = panelWidth - innerWidth;
+          const rail = inset >= 48 && inset <= 120 && matchMedia('(pointer: coarse)').matches;
+          document.documentElement.toggleAttribute('data-side-rail', rail);
+          const width = page.clientWidth, height = page.clientHeight;
+          if (!width || !height) return;
+          const aspect = width / height;
+          const span = Math.min(height, width / 1.4);
+          const fit = Math.max(1, Math.min(1.34, 2.4 - aspect));
+          const size = Math.min(span * fit, Math.max(height * .64, (height - 128) / .8));
+          // On the cover screen the header ends 110px from the top and the
+          // dock starts 66px from the bottom. Centre the room between them.
+          const centre = rail && aspect < 1 ? (66 - 110) / 2 : 0;
+          const clearDock = Math.round(size * .40 - height / 2 + 104);
+          page.style.setProperty('--poster-scale', size / span);
+          page.style.setProperty('--poster-height', size + 'px');
+          page.style.setProperty('--poster-offset', Math.max(centre, clearDock) + 'px');
+        }
+        framePoster();
+        window.addEventListener('resize', framePoster);
+        new ResizeObserver(framePoster).observe(page);
+        const suffix = night ? '-night' : '';
+        document.getElementById('poster-shell').src = document.getElementById('shell-preload').href;
+        document.getElementById('poster').src = './room-start' + suffix + '.webp?v=33';
+        for (const image of document.querySelectorAll('[data-piece]')) {
+          // Both light variants use the same rectangles in the 1400 × 1000 capture.
+          const [x, y, width, height] = image.dataset.crop.split(' ').map(Number);
+          image.style.left = 100 * x / 1400 + '%';
+          image.style.top = 100 * y / 1000 + '%';
+          image.style.width = 100 * width / 1400 + '%';
+          image.style.height = 100 * height / 1000 + '%';
+          image.src = './room-piece-' + image.dataset.piece + suffix + '.webp?v=18';
+        }
+      }
+      </script>
+      <header class="header">
+        <nav class="site-links surface" aria-label="Portfolio">
+          <button id="open-desktop" type="button" aria-keyshortcuts="P" aria-haspopup="dialog" aria-controls="computer" title="Open projects (P)">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2.4"/><path d="M12 17v3m-4 0h8M6 8l2 2-2 2m5 0h3"/></svg>
+            Projects
+          </button>
+          <span class="divider"></span>
+          <a class="social-link" href="https://github.com/DimaMishchenko" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.8-1.33-3.8-1.33-.5-1.3-1.24-1.65-1.24-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.01-.12-.28-.5-1.43.11-2.97 0 0 .95-.3 3.1 1.15a10.7 10.7 0 0 1 5.65 0c2.15-1.45 3.1-1.15 3.1-1.15.62 1.54.23 2.69.12 2.97a4.32 4.32 0 0 1 1.16 3.01c0 4.32-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg>
+          </a>
+          <a class="social-link" href="https://x.com/dimasike_" aria-label="X" title="X" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.5 2h3.1l-6.8 7.8 8 12.2h-6.2l-4.9-7.5L5.1 22H2l8.4-9.6L2.7 2H9l4.4 6.8L18.5 2Zm-1.1 18h1.7L8 3.9H6.1L17.4 20Z"/></svg>
+          </a>
+        </nav>
+        <div class="viewer-actions surface" id="viewer-actions" hidden>
+          <button class="scene-switch" id="scene-switch" type="button" hidden>
+            <svg class="icon scene-icon-outside" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6m0 1C6.5 16 3 12.9 3 8c5.2 0 9 2.9 9 8Zm0-3c0-6 3.4-9 9-9 0 5.2-3.8 9-9 9Z"/></svg><svg class="icon scene-icon-inside" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3.5l9 7.5M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5M10 20v-6h4v6"/></svg><span id="scene-name">Garden</span>
+          </button>
+          <span class="divider"></span>
+          <button type="button" class="icon-button" id="sound-toggle" aria-label="Sound" title="Turn sound on" aria-pressed="false" hidden>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9h3.5L12 4.5v15L6.5 15H3Z"/>
+              <path class="muted" d="m16.5 9.5 5 5m0-5-5 5"/>
+              <path class="audible" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>
+            </svg>
+          </button>
+          <details class="toolbar-menu" id="room-explore">
+            <summary class="icon-button" aria-label="Lighting" title="Lighting">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path fill="currentColor" stroke="none" d="M12 3.5a8.5 8.5 0 0 0 0 17Z"/></svg>
+            <svg class="icon caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="surface picker-panel">
+              <div class="picker-options" role="group" aria-label="Lighting presets">
+                <button type="button" data-light="auto" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/><path fill="currentColor" stroke="none" d="M12 3.5a8.5 8.5 0 0 0 0 17Z"/></svg>Auto</button>
+                <button type="button" data-light="720" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg>Day</button>
+                <button type="button" data-light="1050" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16h20M6 20h12M7 16a5 5 0 0 1 10 0M12 4v3M4.6 8.6l2 2m10.8 0 2-2"/></svg>Dusk</button>
+                <button type="button" data-light="1260" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 14.2A8.8 8.8 0 0 1 9.8 3.3a8.9 8.9 0 1 0 10.9 10.9Z"/></svg>Night</button>
+              </div>
+            </div>
+          </details>
+          <details class="toolbar-menu" id="garden-season" hidden>
+            <summary class="icon-button" aria-label="Season: Summer" title="Season: Summer">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a9 9 0 0 1 18 0H3Zm9 0v5a2 2 0 0 1-4 0M12 2v2m-5 9c.7-4.7 2.3-9 5-9s4.3 4.3 5 9"/></svg>
+            <svg class="icon caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="surface picker-panel">
+              <div class="picker-options" role="group" aria-label="Garden seasons">
+                <button type="button" data-season="spring" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5V22m0-3c-3 0-5.3-1.6-6-4m6 5c2.8 0 5-1.5 5.8-4"/><path d="M12 5c0-4 5.8-2.8 4.7.7 3.6-1.2 5.3 4.1 1.5 5.3.8 3.7-4.9 4.9-6.2 1.2-1.3 3.7-7 2.5-6.2-1.2C2 9.8 3.7 4.5 7.3 5.7 6.2 2.2 12 1 12 5Z"/><circle cx="12" cy="8.5" r="1.2"/></svg>Spring</button>
+                <button type="button" data-season="summer" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a9 9 0 0 1 18 0H3Zm9 0v5a2 2 0 0 1-4 0M12 2v2m-5 9c.7-4.7 2.3-9 5-9s4.3 4.3 5 9"/></svg>Summer</button>
+                <button type="button" data-season="autumn" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 3.2c-6 0-13.3 1.8-15.5 6.6-1.1 2.4-.5 5.4 1.4 7.2s4.8 2.4 7.2 1.3C18.7 16.1 20.8 9.2 20.8 3.2ZM3 21l12-12M10 14v-4m0 4h4"/></svg>Autumn</button>
+                <button type="button" data-season="winter" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.5l4.1-1.1-1.1-4.1m14 8.2-4.1 1.1 1.1 4.1m0-13.4-1.1 4.1 4.1 1.1m-14 8.2 1.1-4.1-4.1-1.1"/></svg>Winter</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </header>
+      <h1 class="sr-only">Dimasike · Dmytro Mishchenko’s 3D room</h1>
+      <div class="startup surface" id="startup" hidden>
+        <div class="load-track" aria-hidden="true"><div></div></div>
+        <div class="startup-line">
+          <p id="load-note" role="status"></p>
+        </div>
+        <progress id="download-progress" max="1" aria-label="Room download progress" hidden></progress>
+        <button class="quiet-button" id="retry-start" type="button" hidden>Retry 3D</button>
+      </div>
+      <section class="viewer" id="viewer" data-model-preview="room-preview-e2ddea815d9a63f944f92f63f56ad5ad2e0854bd287a5ca307b4bec6f3499247.glb.gz" aria-label="Interactive room" hidden>
+        <div class="canvas-host" id="canvas-host"></div>
+        <img class="garden-preview" id="garden-preview" alt="" hidden />
+        <canvas class="scene-bridge" id="scene-bridge" aria-hidden="true" hidden></canvas>
+        <div class="garden-loading surface" id="garden-loading" hidden>
+          <div class="load-track" aria-hidden="true"><div></div></div>
+          <div class="garden-loading-progress">
+            <p id="garden-loading-note" role="status"></p>
+            <progress id="garden-progress" aria-label="Garden loading progress"></progress>
+          </div>
+          <button type="button" class="icon-button" id="cancel-garden-entry" aria-label="Cancel garden entry"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+        </div>
+        <div class="view-marks" id="view-marks" aria-hidden="true"></div>
+        <nav class="control-bar surface" id="control-bar" aria-label="Explore" hidden>
+          <button type="button" class="dock-button" id="back-overview" aria-label="Back to overview" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Overview</span></button>
+          <details class="toolbar-menu" id="view-menu">
+            <summary class="dock-button" aria-label="Views" title="Views"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="6.8" height="6.8" rx="1.85"/><rect x="13.8" y="3.4" width="6.8" height="6.8" rx="1.85"/><rect x="3.4" y="13.8" width="6.8" height="6.8" rx="1.85"/><rect x="13.8" y="13.8" width="6.8" height="6.8" rx="1.85"/></svg><span>Views</span><svg class="icon caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="view-panel surface">
+              <div class="view-options" role="group" aria-label="Views">
+                <div id="view-options"></div>
+                <button type="button" id="browse-items" aria-haspopup="dialog" aria-controls="items-dialog" aria-keyshortcuts="I">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10"/></svg>Items
+                </button>
+              </div>
+              <button type="button" class="credits" id="open-credits" aria-haspopup="dialog" aria-controls="credits-dialog">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14a5 5 0 0 1 3.5 4.8V20"/></svg>Credits
+              </button>
+            </div>
+          </details>
+          <button type="button" class="dock-button" id="live-3d" aria-label="Walk"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.8" cy="3.9" r="1.65"/><path d="m6 13 .8-3.5 4-2a2 2 0 0 1 2.7.7l2 3.2 3 .7m-6.7-4.4-1.6 6 4.4 2.7.8 5m-8.8 0 2.5-3.7 1.1-4"/></svg><span>Walk</span></button>
+          <span class="divider"></span>
+          <button type="button" class="icon-button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" class="icon-button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button>
+        </nav>
+        <div class="walk-hint" id="walk-hint" role="status" hidden>
+          <span class="sr-only">Use WASD or the arrow keys to move. Drag to look.</span>
+          <span aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+        </div>
+        <div class="room-joystick" id="room-joystick" aria-hidden="true" hidden>
+          <div class="joystick-thumb"></div>
+        </div>
+        <div class="object-name" id="object-name" aria-hidden="true" hidden></div>
+        <p class="sr-only" id="garden-status" role="status" hidden></p>
+      </section>
+      <noscript>
+        <style>.room-build, #poster, .viewer { display: none; }</style>
+        <img class="poster" src="./room-start.webp?v=33" alt="Dimasike’s room" />
+        <a class="noscript surface" id="plain-profile" href="../about.html">View projects</a>
+      </noscript>
     </main>
+    <button class="surface" id="cancel-desktop" type="button" aria-label="Cancel opening desktop" hidden>Cancel</button>
+    <dialog id="computer" aria-label="Dimasike’s desktop"></dialog>
+    <dialog class="sheet-dialog surface" id="items-dialog" aria-labelledby="items-title">
+      <div class="sheet">
+        <form method="dialog">
+          <h2 id="items-title">Items</h2>
+          <button type="submit" class="icon-button" aria-label="Close items" autofocus><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+        </form>
+        <label class="item-query">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <input type="search" aria-label="Search items" placeholder="Search" autocomplete="off" enterkeyhint="go" />
+        </label>
+        <div class="item-groups"></div>
+        <p role="status" hidden>No results</p>
+      </div>
+    </dialog>
+    <dialog class="sheet-dialog surface" id="credits-dialog" aria-labelledby="credits-title" aria-description="Each document opens in a new tab.">
+      <div class="sheet">
+        <form method="dialog">
+          <h2 id="credits-title">Credits</h2>
+          <button type="submit" class="icon-button" aria-label="Close credits" autofocus><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+        </form>
+        <div class="credit-links">
+          <a href="./credits.html#room" target="_blank" rel="noopener">Room &amp; garden</a>
+          <a href="./credits.html#lego" target="_blank" rel="noopener">LEGO models &amp; LDraw</a>
+          <a href="./credits.html#three" target="_blank" rel="noopener">Three.js</a>
+          <a href="./credits.html#meshoptimizer" target="_blank" rel="noopener">meshoptimizer</a>
+          <a href="./credits.html#material-icons" target="_blank" rel="noopener">Material Icons</a>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="inspector" id="object-inspector" aria-labelledby="inspector-title">
+      <div class="inspector-layout">
+        <header class="inspector-header">
+          <h2 id="inspector-title"></h2>
+          <button type="button" class="icon-button" id="inspector-close" aria-label="Close object inspector" autofocus><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+        </header>
+        <div class="inspector-viewport" id="inspector-viewport" tabindex="0" role="group" aria-label="3D model" aria-describedby="inspector-help"></div>
+        <div class="inspector-controls" role="group" aria-label="Model actions">
+          <button id="inspector-case-toggle" class="dock-button" type="button" hidden>Close case</button>
+          <button id="inspector-console-toggle" class="dock-button" type="button" hidden>View console</button>
+          <div class="inspector-zoom" role="group" aria-label="Model zoom">
+            <button type="button" class="icon-button" id="inspector-zoom-out" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button type="button" class="icon-button" id="inspector-zoom-in" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></button>
+          </div>
+          <a class="dock-button" id="inspector-product" target="_blank" rel="noopener" hidden><span></span><svg class="icon outbound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6-6m-4.5-2.5 2-2a5 5 0 0 1 7 7l-2 2m-11-3-2 2a5 5 0 0 0 7 7l2-2"/></svg></a>
+        </div>
+        <p class="sr-only" id="inspector-help">Drag or use arrow keys to rotate. Pinch, scroll, or press + or − to zoom. Home resets the view.</p>
+      </div>
+    </dialog>
+    <script type="module">
+      const viewer = import(new URL('./viewer.js?v=184', document.baseURI).href);
+      // A tap during the initial module download should still open the desktop.
+      document.getElementById('open-desktop').addEventListener('click', () => {
+        viewer.then(module => module.openDesktop(), () => location.assign(new URL('../about.html', document.baseURI)));
+      });
+      viewer.catch(error => {
+        console.error('The room viewer could not be loaded.', error);
+        document.querySelector('.room').dataset.entryStage = 'fallback';
+        document.getElementById('load-note').textContent = 'Room unavailable.';
+        const startup = document.getElementById('startup');
+        startup.dataset.loadPhase = 'error';
+        startup.hidden = false;
+        const retry = document.getElementById('retry-start');
+        retry.hidden = false;
+        retry.addEventListener('click', () => location.reload(), { once: true });
+      });
+    </script>
   </body>
 </html>

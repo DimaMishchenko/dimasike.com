@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dimasike · Dmytro Mishchenko — Projects and contact</title>
+    <meta name="description" content="Dmytro Mishchenko (Dimasike) builds iOS and Mac apps and Swift developer tools. Find Currency, Routine, Swift95 and open-source projects, or get in touch." />
+    <link rel="canonical" href="https://dimasike.com/about.html" />
+    <link rel="icon" href="./favicon.png?v=2" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./favicon.png?v=2" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1d1e26" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Dimasike" />
+    <meta property="og:title" content="Dimasike · Dmytro Mishchenko" />
+    <meta property="og:description" content="Currency, Routine, Swift95 and other projects by Dmytro Mishchenko." />
+    <meta property="og:url" content="https://dimasike.com/about.html" />
+    <meta property="og:image" content="https://dimasike.com/portfolio.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dimasike’s 3D room with the desk, bookshelves and sofa" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@dimasike_" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://dimasike.com/about.html",
+        "isPartOf": { "@id": "https://dimasike.com/#website" },
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://dimasike.com/#dmytro",
+          "name": "Dmytro Mishchenko",
+          "alternateName": "Dimasike",
+          "description": "I build iOS and Mac apps and tools for Swift developers.",
+          "url": "https://dimasike.com/about.html",
+          "image": "https://dimasike.com/room/desktop/portrait.webp",
+          "sameAs": ["https://github.com/DimaMishchenko", "https://x.com/dimasike_"]
+        }
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #f6f5f1;
+        --ink: #232421;
+        --soft: #5e605c;
+        --line: #20271f1c;
+        --hover: #2529210a;
+        --ring: #1d6dcf;
+        background: var(--paper);
+        color: var(--ink);
+        font: 520 16px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        letter-spacing: -.012em;
+        -webkit-font-smoothing: antialiased;
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --paper: #1d1e26; --ink: #f4f4f1; --soft: #c1c2c9; --line: #ffffff24; --hover: #ffffff10; --ring: #8bc6ff; }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        --edge: clamp(20px, 5vw, 72px);
+        padding: max(30px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+          max(30px, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+      }
+      main { width: min(100%, 990px); }
+      h1, h2, p, ul { margin: 0; }
+      h1 { font-size: clamp(26px, 3.8vw, 43px); letter-spacing: -.05em; line-height: 1.08; font-weight: 700; }
+      p { font-size: clamp(14px, 1.8vw, 18px); color: var(--soft); margin-top: 5px; }
+      h2 { font-size: 15px; color: var(--soft); font-weight: 600; margin-bottom: 6px; }
+      a { display: inline-flex; gap: 8px; align-items: center; color: inherit; text-decoration: none; min-height: 44px; border-radius: 12px; }
+      a:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+      svg { width: 20px; height: 20px; flex: none; }
+      header, .contact { display: flex; align-items: center; }
+      header { gap: clamp(12px, 2vw, 21px); padding-bottom: 27px; border-bottom: 1px solid var(--line); }
+      header img { width: clamp(56px, 8vw, 84px); height: auto; border-radius: 50%; }
+      .contact { margin-left: auto; gap: 6px; }
+      .contact a { padding-inline: 12px; justify-content: center; min-width: 44px; font-size: 15px; font-weight: 600; }
+      .portfolio { display: grid; grid-template-columns: minmax(232px, 1fr) 1.68fr; gap: 4%; margin-top: 36px; align-items: center; }
+      ul { padding: 0; list-style: none; }
+      section + section { margin-top: 22px; }
+      li a { margin-left: -10px; padding: 9px 10px; width: calc(100% + 20px); gap: 13px; font-weight: 590; font-size: 17px; }
+      li a::after {
+        content: ""; width: 7px; height: 7px; margin-left: auto; margin-right: 5px; transform: rotate(45deg);
+        border-top: 1.6px solid currentColor; border-right: 1.6px solid currentColor; color: var(--soft);
+      }
+      li img, li .icon { width: 35px; height: 35px; border-radius: 22%; box-shadow: 0 1px 3px #0001; }
+      li .icon { display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; }
+      .swift img { width: 116%; height: 116%; }
+      .code svg { width: 19px; height: 19px; }
+      .code .icon { box-shadow: none; background: var(--hover); }
+      .room-link { flex-direction: column; justify-content: center; gap: 0; max-width: 100%; }
+      .room-link picture { display: block; width: 100%; }
+      .room-link img { display: block; width: 100%; height: auto; }
+      .room-link span { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; padding: 12px 19px; background: var(--ink); color: var(--paper); border-radius: 32px; }
+      @media (hover: hover) {
+        li a:hover, .contact a:hover { background: var(--hover); }
+        .room-link:hover span { opacity: .8; }
+      }
+      @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+        .room-link img { transition: transform .35s ease; }
+        .room-link:hover img { transform: translateY(-4px); }
+      }
+      @media (max-width: 740px) {
+        main { max-width: 460px; }
+        .portfolio { display: flex; flex-direction: column; align-items: stretch; margin-top: 23px; gap: 12px; }
+        .contact { gap: 0; }
+        .contact a { padding-inline: 0; }
+        .contact span { position: absolute; clip-path: inset(100%); }
+        header { padding-bottom: 21px; gap: 11px; }
+        header img { width: 48px; }
+        p { font-size: 13px; margin-top: 3px; }
+        li a { font-size: 16px; padding-block: 6px; }
+        li img, li .icon { width: 32px; height: 32px; }
+        h2 { font-size: 14px; }
+        .room-link picture { width: min(100%, 300px); }
+      }
+      @media (max-width: 380px) {
+        header { flex-wrap: wrap; row-gap: 9px; }
+        .contact { flex-basis: 100%; justify-content: space-between; }
+        .contact span { position: static; clip-path: none; }
+        .contact a { padding-inline: 6px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./room/desktop/portrait.webp" alt="" width="84" height="84" />
+        <div>
+          <h1>Dimasike</h1>
+          <p>Dmytro Mishchenko</p>
+        </div>
+        <nav class="contact" aria-label="Contact">
+          <!--email_off--><a href="mailto:dimasike.dev@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg><span>Email</span></a><!--/email_off-->
+          <a href="https://github.com/DimaMishchenko" aria-label="GitHub" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.8-1.33-3.8-1.33-.5-1.3-1.24-1.65-1.24-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.01-.12-.28-.5-1.43.11-2.97 0 0 .95-.3 3.1 1.15a10.7 10.7 0 0 1 5.65 0c2.15-1.45 3.1-1.15 3.1-1.15.62 1.54.23 2.69.12 2.97a4.32 4.32 0 0 1 1.16 3.01c0 4.32-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg><span>GitHub</span></a>
+          <a href="https://x.com/dimasike_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.5 2h3.1l-6.8 7.8 8 12.2h-6.2l-4.9-7.5L5.1 22H2l8.4-9.6L2.7 2H9l4.4 6.8L18.5 2Zm-1.1 18h1.7L8 3.9H6.1L17.4 20Z"/></svg></a>
+        </nav>
+      </header>
+      <div class="portfolio">
+        <div>
+          <section aria-labelledby="apps-title">
+            <h2 id="apps-title">I build iOS apps and Swift tools</h2>
+            <ul>
+              <li><a href="https://currency.dimasike.com" title="Convert currencies offline and from widgets"><img src="./room/desktop/currency.webp" width="35" height="35" alt="" />Currency converter</a></li>
+              <li><a href="https://routine.dimasike.com" title="Track habits on iPhone, iPad and Mac"><img src="./room/desktop/routine.webp" width="35" height="35" alt="" />Routine habit tracker</a></li>
+              <li><a href="https://swift95.dimasike.com" title="Build retro interfaces with SwiftUI"><span class="icon swift"><img src="./room/desktop/swift95.webp" width="35" height="35" alt="" /></span>Swift95 for SwiftUI</a></li>
+            </ul>
+          </section>
+          <section aria-labelledby="code-title">
+            <h2 id="code-title">Open source</h2>
+            <ul class="code">
+              <li><a href="https://github.com/DimaMishchenko/widgetctl" title="Configure iOS Simulator widgets from the terminal"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.8-1.33-3.8-1.33-.5-1.3-1.24-1.65-1.24-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.01-.12-.28-.5-1.43.11-2.97 0 0 .95-.3 3.1 1.15a10.7 10.7 0 0 1 5.65 0c2.15-1.45 3.1-1.15 3.1-1.15.62 1.54.23 2.69.12 2.97a4.32 4.32 0 0 1 1.16 3.01c0 4.32-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg></span>widgetctl for Simulator</a></li>
+              <li><a href="https://github.com/DimaMishchenko/emoji-match" title="Find and insert emoji while typing on Mac"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.8-1.33-3.8-1.33-.5-1.3-1.24-1.65-1.24-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.01-.12-.28-.5-1.43.11-2.97 0 0 .95-.3 3.1 1.15a10.7 10.7 0 0 1 5.65 0c2.15-1.45 3.1-1.15 3.1-1.15.62 1.54.23 2.69.12 2.97a4.32 4.32 0 0 1 1.16 3.01c0 4.32-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg></span>Emoji Match for Mac</a></li>
+              <li><a href="https://github.com/DimaMishchenko/dimasike.com" title="Explore the source of this 3D portfolio"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.8-1.33-3.8-1.33-.5-1.3-1.24-1.65-1.24-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.01-.12-.28-.5-1.43.11-2.97 0 0 .95-.3 3.1 1.15a10.7 10.7 0 0 1 5.65 0c2.15-1.45 3.1-1.15 3.1-1.15.62 1.54.23 2.69.12 2.97a4.32 4.32 0 0 1 1.16 3.01c0 4.32-2.64 5.28-5.15 5.56.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg></span>This 3D room</a></li>
+            </ul>
+          </section>
+        </div>
+        <a class="room-link" href="./" aria-label="Step inside the 3D room">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="./room/room-start-night.webp" />
+            <img src="./room/room-start.webp" alt="" width="1400" height="1000" />
+          </picture>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg>Step inside</span>
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

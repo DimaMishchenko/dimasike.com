@@ -1,0 +1,16 @@
+{
+  "deskWall": 4.1,
+  "sofaWall": 5.3,
+  "overview": {"position": [6.45, -7.65, 7.61], "target": [0, 0, 0.60], "aspect": 1.4, "fov": 36},
+  "presets": {
+    "desk": {"position": [0.09, 0.65, 1.33], "target": [-0.46, 2.13, 0.98], "fov": [52, 83],
+      "portrait": {"target": [-0.50, 2.13, 1.02]}},
+    "display": {"position": [0.82, 0.98, 1.48], "target": [0.87, 2.30, 0.88], "fov": [39, 90],
+      "portrait": {"position": [0.18, 2.01, 1.66], "target": [0.71, 2.316, 0.926]}},
+    "sofa": {"position": [-0.57, -0.61, 1.26], "target": [1.47, -0.15, 0.66], "fov": [59, 84]},
+    "gym": {"position": [-0.08, -0.50, 1.44], "target": [-1.6, -2.07, 1.13], "fov": [59, 78]},
+    "treadmill": {"position": [-1.46, 0.05, 1.43], "target": [-1.55, 1.55, 0.72], "fov": [59, 78]},
+    "shelf": {"position": [0.30, -0.99, 1.29], "target": [0.22, -2.37, 1.08], "fov": [65, 82]},
+    "printerShelf": {"position": [0.45, -1.43, 1.30], "target": [1.84, -1.87, 1.14], "fov": [60, 79]}
+  }
+}
