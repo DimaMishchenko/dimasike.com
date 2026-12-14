@@ -1,3 +1,12 @@
+// Only known CPU rasterizers need a manual start. Keep automatic 3D on
+// integrated GPUs, virtual GPUs and browsers that withhold renderer info.
+export function softwareRenderer(gl) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  if (!info) return false;
+  return /SwiftShader|llvmpipe|softpipe|Software Rasterizer|Microsoft Basic Render Driver|Microsoft WARP/i
+    .test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+}
+
 // Timer chains get throttled in Safari, while a chain of scheduler.yield()
 // continuations can starve paint in Chromium. Post an ordinary task between
 // slices so the browser can run input and draw the loading animation.
@@ -14,8 +23,8 @@ export function nextTask() {
 }
 
 // On a fresh driver cache even linked programs can spend tens of milliseconds
-// each creating their first pipeline. Limit cold draws to one group per
-// frame. With cached shaders, spread the geometry uploads over short tasks.
+// each creating their first pipeline. Keep a short queue on cold starts.
+// With cached shaders, spread the geometry uploads over short tasks.
 async function primePipelines(T, renderer, scene, camera, meshes, current, report, cold) {
   const stage = new T.Scene();
   stage.environment = scene.environment;
@@ -33,10 +42,11 @@ async function primePipelines(T, renderer, scene, camera, meshes, current, repor
     groups.get(program).push(node);
   });
   const lights = stage.children.length;
-  let completed = 0;
+  let completed = 0, queued = 0, limit = 1;
   let start = performance.now();
   for (const group of groups.values()) {
     if (!await current()) return false;
+    const drawStart = performance.now();
     const { autoClear } = renderer;
     const dirty = renderer.shadowMap.needsUpdate;
     stage.children.length = lights;
@@ -63,28 +73,36 @@ async function primePipelines(T, renderer, scene, camera, meshes, current, repor
       renderer.autoClear = autoClear;
     }
     report(.6 + .4 * ++completed / groups.size);
+    // Some drivers defer most of the work until the first draw. Switch to
+    // the bounded queue if a short upload slice becomes a long task.
+    const now = performance.now(), elapsed = now - start;
+    if (now - drawStart > 50) cold = true;
     if (!cold) {
-      if (performance.now() - start > 7) {
+      if (elapsed > 7) {
         await nextTask();
         start = performance.now();
       }
       continue;
     }
-    // Display ticks can run ahead of the GPU. Keep a single cold pipeline
-    // in flight so later buffer uploads don't wait on a long queue of draws.
+    // Measure the first draw alone. Then amortize frame and fence latency
+    // across a few programs, backing off on drivers with long compile times.
+    if (++queued < limit && completed < groups.size && elapsed < 7) continue;
     const gl = renderer.getContext();
     const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
     try {
-      const queued = performance.now();
+      const submitted = performance.now();
       do {
         await new Promise(resolve => requestAnimationFrame(resolve));
         if (!await current()) return false;
-      } while (fence && performance.now() - queued < 500 && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED);
+      } while (fence && performance.now() - submitted < 500 && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED);
+      limit = Math.min(4, Math.max(1, Math.round(220 * queued / (performance.now() - submitted))));
     } finally {
       if (fence) gl.deleteSync(fence);
     }
+    queued = 0;
     await nextTask();
+    start = performance.now();
   }
   return current();
 }
@@ -97,12 +115,20 @@ export async function prepareGraphics(T, renderer, scene, camera, meshes, textur
   const maps = Array.from(textures);
   const slices = Math.max(1, Math.ceil(meshes.length / 32));
   const perSlice = Math.ceil(maps.length / slices);
-  let start = performance.now();
+  let start = performance.now(), linkDelay = 0;
+  // An upload or compile call can itself wait on earlier programs, before
+  // the first readiness poll. Count only overruns within active slices,
+  // excluding yields, background tabs and time spent looking at Projects.
+  function shouldYield() {
+    const elapsed = performance.now() - start;
+    if (elapsed > 16) linkDelay += elapsed - 16;
+    return elapsed > 8;
+  }
   for (let i = 0; i < slices; i++) {
     const end = Math.min(maps.length, (i + 1) * perSlice);
     for (let j = i * perSlice; j < end; j++) {
       renderer.initTexture(maps[j]);
-      if (performance.now() - start > 8) {
+      if (shouldYield()) {
         await nextTask();
         if (!await current()) return false;
         start = performance.now();
@@ -110,7 +136,7 @@ export async function prepareGraphics(T, renderer, scene, camera, meshes, textur
     }
     batch.children = meshes.slice(i * 32, (i + 1) * 32);
     renderer.compile(batch, camera, scene);
-    if (performance.now() - start > 8) {
+    if (shouldYield()) {
       await nextTask();
       if (!await current()) return false;
       start = performance.now();
@@ -120,7 +146,6 @@ export async function prepareGraphics(T, renderer, scene, camera, meshes, textur
   // sides of transparent meshes. Leave cached scenes on the fast path.
   const programs = renderer.info.programs.slice();
   const pollMs = 20;
-  let linkDelay = 0;
   for (const [index, program] of programs.entries()) {
     if (program.isReady()) continue;
     report(.6 * index / programs.length);
@@ -133,14 +158,16 @@ export async function prepareGraphics(T, renderer, scene, camera, meshes, textur
   // Looking up uniforms while another shader is still linking can block
   // the browser's GPU process, even for an already linked program.
   for (const program of programs) {
+    const before = performance.now();
     program.getUniforms();
+    // Drivers without parallel-compile support can block here instead.
+    linkDelay += performance.now() - before;
     if (performance.now() - start > 8) {
       await nextTask();
       if (!await current()) return false;
       start = performance.now();
     }
   }
-  // Count actual linking waits, excluding time spent looking at Projects.
   const cold = linkDelay >= 480;
   if (cold || meshes.length > 200) return primePipelines(T, renderer, scene, camera, meshes, current, report, cold);
   report(1);
@@ -174,7 +201,7 @@ export function movementBudget() {
 // Small untextured parts (brick colours, buttons, trim) can share one draw per
 // object. Keep their finishes in the vertex stream, including metal vs paint.
 function plainFinish(material, geometry) {
-  return !material.isMeshPhysicalMaterial && !material.vertexColors && !material.flatShading &&
+  return !material.isMeshPhysicalMaterial && (!material.vertexColors || geometry.attributes.color?.itemSize === 3) && !material.flatShading &&
     !material.emissive.getHex() && !material.polygonOffset && geometry.attributes.normal &&
     !Object.hasOwn(material, 'onBeforeCompile') &&
     !Object.values(material).some(value => value?.isTexture);
@@ -203,6 +230,7 @@ function paintGeometry(T, geometry, meshes, count, local) {
   for (const mesh of meshes) {
     const { color, metalness, roughness } = mesh.material;
     const { position, normal } = mesh.geometry.attributes;
+    const tint = mesh.material.vertexColors && mesh.geometry.attributes.color;
     const r = Math.round(color.r * 65535), g = Math.round(color.g * 65535), b = Math.round(color.b * 65535);
     const rough = Math.round(roughness * 255), metal = Math.round(metalness * 255);
     if (!local) normalMatrix.copy(mesh.matrixWorld).invert().transpose();
@@ -211,9 +239,9 @@ function paintGeometry(T, geometry, meshes, count, local) {
         point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).toArray(positions, offset * 3);
         point.fromBufferAttribute(normal, i).transformDirection(normalMatrix).multiplyScalar(32767).toArray(normals, offset * 3);
       }
-      colors[offset * 3] = r;
-      colors[offset * 3 + 1] = g;
-      colors[offset * 3 + 2] = b;
+      colors[offset * 3] = tint ? Math.round(r * tint.getX(i)) : r;
+      colors[offset * 3 + 1] = tint ? Math.round(g * tint.getY(i)) : g;
+      colors[offset * 3 + 2] = tint ? Math.round(b * tint.getZ(i)) : b;
       finishes[offset * 2] = rough;
       finishes[offset * 2 + 1] = metal;
     }

@@ -1,10 +1,10 @@
 import { loadModule } from './load-module.js?v=1';
 import { decorativeItemKeys, linkForItem } from './viewer.catalog.js?v=16';
-import { createViewPicker, gardenFrame, itemBrowser } from './viewer.navigation.js?v=10';
+import { createViewPicker, gardenFrame, itemBrowser, roomTravelNear } from './viewer.navigation.js?v=11';
 import { createInventory } from './viewer.inventory.js?v=19';
 import { findMonitor } from './viewer.monitor.js?v=5';
 import { downloadRoomPreview, loadRoomModel, previewParser, roomDecoder } from './viewer.model.js?v=15';
-import { batchRoomMeshes, movementBudget, nextTask, prepareGraphics, roomFinishes } from './viewer.render-batch.js?v=14';
+import { batchRoomMeshes, movementBudget, nextTask, prepareGraphics, roomFinishes, softwareRenderer } from './viewer.render-batch.js?v=16';
 import { contactShading, lightRoom } from './viewer.lighting.js?v=23';
 import { createCurtains } from './viewer.curtains.js?v=5';
 
@@ -52,6 +52,7 @@ const movement = {
 };
 const pitchLimit = Math.PI / 2 - .01;
 let room;
+let deferredContext;
 let desktop;
 let bootingDesktop;
 let standaloneDesktop;
@@ -222,10 +223,13 @@ async function loadLayout() {
   return read('default').catch(() => read('reload'));
 }
 
-async function openRoom() {
+async function openRoom(requested = false) {
   if (loading) return;
   loading = true;
   retryStart.hidden = true;
+  retryStart.textContent = 'Retry 3D';
+  retryStart.removeAttribute('title');
+  startup.hidden = true;
   roomPage.dataset.entryStage = 'shell';
   for (const piece of roomPieces) {
     piece.classList.remove('placed');
@@ -288,10 +292,26 @@ async function openRoom() {
     if (!room) {
       // Use this same context for the room. When WebGL is unavailable, keep
       // Projects and the static still usable without downloading the model.
-      context = document.createElement('canvas').getContext('webgl2', graphicsOptions);
+      context = deferredContext;
+      deferredContext = null;
+      if (!context || context.isContextLost()) {
+        context = document.createElement('canvas').getContext('webgl2', graphicsOptions);
+      }
       if (!context) {
         roomPage.dataset.entryStage = 'fallback';
         startup.hidden = true;
+        return;
+      }
+      // A software WebGL context can take seconds per frame. Leave the
+      // room still and Projects immediately usable, with 3D one click away.
+      if (!requested && softwareRenderer(context)) {
+        deferredContext = context;
+        roomPage.dataset.entryStage = 'fallback';
+        showLoadPhase(startup, 'manual');
+        note.textContent = 'Software rendering. Loading 3D may take longer.';
+        retryStart.title = note.textContent;
+        retryStart.textContent = 'Load 3D';
+        startup.hidden = retryStart.hidden = false;
         return;
       }
       const lightProbe = new Image();
@@ -301,7 +321,7 @@ async function openRoom() {
       monitorStill.src = new URL('./desktop/monitor.webp?v=4', import.meta.url).href;
       const preview = downloadRoomPreview(viewer.dataset.modelPreview, retryModel, showProgress, waitForRoom, attempt.signal);
       const [T, navigation, { createObjectInspector }, { MeshoptDecoder }, layout] = await Promise.all([
-        loadModule('./runtime.js?v=8'), loadModule('./viewer.walk.js?v=10'), loadModule('./viewer.inspector.js?v=38'),
+        loadModule('./runtime.js?v=8'), loadModule('./viewer.walk.js?v=10'), loadModule('./viewer.inspector.js?v=39'),
         loadModule('./meshopt.js'), loadLayout(),
       ]);
       await waitForRoom();
@@ -317,9 +337,8 @@ async function openRoom() {
       await waitForRoom();
       room = await createRoom(T, navigation, createObjectInspector, layout, model, loader, context, lightProbe, monitorStill);
     } else showDetailsPlate();
-    const fromRetry = retryModel;
     await room.reveal();
-    if (fromRetry) room.canvas.focus({ preventScroll: true });
+    if (requested) room.canvas.focus({ preventScroll: true });
   } catch (error) {
     // A failed script or layout can otherwise keep the entire model download
     // running in parallel with a new attempt.
@@ -344,7 +363,7 @@ async function openRoom() {
 
 retryStart.addEventListener('click', () => {
   if (room?.contextLost) location.reload();
-  else openRoom();
+  else openRoom(true);
 });
 openRoom();
 
@@ -465,7 +484,11 @@ async function createRoom(T, { createWalking, roomAreas, roomCutaway }, createOb
   const { setTime: setLightingTime, setCurtains: setCurtainLight, setGardenSeason: setWindowSeason,
     updateShadows, updateCharger, updateLighting, setBreeze } =
     lightRoom(T, scene, renderer, layout, requestRender, lightProbe);
-  const inspector = createObjectInspector(T);
+  const software = softwareRenderer(context);
+  // On CPU rendering a single camera move can otherwise queue tens of
+  // seconds of intermediate frames. Keep the same scene and still poses.
+  const reducedMotion = window.matchMedia(software ? 'all' : '(prefers-reduced-motion: reduce)');
+  const inspector = createObjectInspector(T, reducedMotion);
   const fromBlender = (x, y, z) => new T.Vector3(x, z, -y);
   const cameraPose = ({ position, target }) => ({ position: fromBlender(...position), target: fromBlender(...target) });
   const presets = Object.fromEntries(Object.entries(layout.presets).map(([name, view]) => [
@@ -474,6 +497,8 @@ async function createRoom(T, { createWalking, roomAreas, roomCutaway }, createOb
   presets.garden = { position: fromBlender(-.38, -.43, 1.53), target: fromBlender(-2.04, -.12, 1.27), fov: [59, 76] };
   const roomOrbit = makeOrbit(fromBlender(...layout.overview.position), fromBlender(...layout.overview.target),
     layout.overview.fov, layout.overview.aspect);
+  const roomBounds = new T.Box3(new T.Vector3(-layout.deskWall / 2, 0, -layout.sofaWall / 2),
+    new T.Vector3(layout.deskWall / 2, 2.72, layout.sofaWall / 2)).expandByScalar(.16);
   let gardenOrbit;
   let gardenWoodland;
   let gardenRevealPending = false;
@@ -548,7 +573,6 @@ async function createRoom(T, { createWalking, roomAreas, roomCutaway }, createOb
   let knowsInspection = false;
   let previousPinch = null;
   const pointers = new Map();
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const touchInput = window.matchMedia('(pointer: coarse)');
   let walkHintTimer;
   const picker = createViewPicker(T, name => {
@@ -768,6 +792,13 @@ async function createRoom(T, { createWalking, roomAreas, roomCutaway }, createOb
         camera.setViewOffset(viewportWidth, viewportHeight, 0, offset, viewportWidth, viewportHeight);
       }
     } else if (camera.view?.enabled) camera.clearViewOffset();
+    if (cameraMove && !inGarden) {
+      const near = roomTravelNear(camera, roomBounds);
+      if (camera.near !== near) {
+        camera.near = near;
+        camera.updateProjectionMatrix();
+      }
+    }
     const lightingChanged = !inGarden && updateLighting(time, reducedMotion.matches);
     // The animation frame timestamp can predate the final motion timeout.
     // Use the same clock as noteMotion so the last draw always restores detail.
@@ -861,7 +892,7 @@ async function createRoom(T, { createWalking, roomAreas, roomCutaway }, createOb
     clearHover();
     if (joystickPointer !== null) stopWalking(joystickPointer);
     const area = width * height;
-    stillPixelRatio = Math.min(maxPixelRatio, Math.sqrt(2400000 / area));
+    stillPixelRatio = Math.min(maxPixelRatio, Math.sqrt((software ? 900000 : 2400000) / area));
     const previousAspect = camera.aspect;
     resizeBuffer = true;
     camera.aspect = width / height;
@@ -971,7 +1002,7 @@ async function createRoom(T, { createWalking, roomAreas, roomCutaway }, createOb
           hoverTimer = setTimeout(() => suggestItem(area), 620);
         }
         const items = inspection.ordered.filter(item => item.area === area && !decorativeItemKeys.has(item.key));
-        inspector.prepare(items.map(item => inspection.owned(item)), studioMaterials, () => !inGarden && !cameraMove && !contextLost && !gardenLoading
+        if (!software) inspector.prepare(items.map(item => inspection.owned(item)), studioMaterials, () => !inGarden && !cameraMove && !contextLost && !gardenLoading
           && station === to.name && !pointers.size && !walkingInputs.size && performance.now() >= motionUntil);
       }
     }
@@ -1019,7 +1050,7 @@ async function createRoom(T, { createWalking, roomAreas, roomCutaway }, createOb
         fromWoodland: gardenWoodland ?? 0,
         duration: Math.min(1180, Math.max(460, distance * (inGarden ? 43 : 88), turn * 410, framing * 12)),
       };
-      camera.near = Math.min(camera.near, to.near);
+      if (inGarden) camera.near = Math.min(camera.near, to.near);
       camera.far = Math.max(camera.far, to.far);
       camera.updateProjectionMatrix();
       noteMotion();
@@ -1606,7 +1637,7 @@ async function createRoom(T, { createWalking, roomAreas, roomCutaway }, createOb
         showGardenPreview();
       }
       if (!garden) {
-        const { createGarden } = await loadModule('./viewer.garden.js?v=103');
+        const { createGarden } = await loadModule('./viewer.garden.js?v=105');
         if (!entryIsCurrent()) return;
         const nextGarden = await createGarden(T, loader, (loaded, total) => {
           if (!entryIsCurrent() || !loaded) return;

@@ -55,7 +55,8 @@ export function createGardenFlora(T) {
       geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
       geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
       geometry.setIndex(indices);
-      geometry.computeVertexNormals();
+      const normals = plantNormals(geometry.attributes.position.array, geometry.index.array);
+      geometry.setAttribute('normal', new T.BufferAttribute(normals, 3));
       return geometry;
     }
     return {point,tri,quad,finish};

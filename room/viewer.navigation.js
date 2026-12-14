@@ -18,6 +18,17 @@ export const gardenFraming = {
   landscape: { eye: [16.4, 20.2, 22.0], target: [10.4, 1.45, 3.75], fov: 27, aspect: 1.13 },
   portrait: { eye: [27.5, 19.5, 14.2], target: [10.35, 1.50, 4.10], fov: 34, aspect: .53 },
 };
+// A 35 mm walk plane loses the depth between a display and its bezel
+// at overview distance. Keep even the furthest corner of the near plane
+// inside the empty space around the eye, including off-centre phone views.
+export function roomTravelNear(camera, bounds) {
+  const distance = bounds.distanceToPoint(camera.position);
+  if (!distance) return .035;
+  const p = camera.projectionMatrix.elements;
+  const corner = Math.hypot(1, (1 + Math.abs(p[8])) / p[0], (1 + Math.abs(p[9])) / p[5]);
+  return Math.max(.035, Math.min(3.9, distance / corner));
+}
+
 export const gardenPlates = [
   { min: .85, file: 'garden-entrance.webp?v=8', width: 1440, height: 800, span: 2.4, view: 'landscape' },
   { min: .58, file: 'garden-entrance-compact.webp?v=4', width: 680, height: 800, span: .85, view: 'portrait' },

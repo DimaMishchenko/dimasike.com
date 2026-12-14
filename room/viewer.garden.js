@@ -1,6 +1,6 @@
-import { nextTask, prepareGraphics } from './viewer.render-batch.js?v=14';
+import { nextTask, prepareGraphics } from './viewer.render-batch.js?v=16';
 import { loadModule } from './load-module.js?v=1';
-import { gardenFraming } from './viewer.navigation.js?v=10';
+import { gardenFraming } from './viewer.navigation.js?v=11';
 
 const [
   { gardenLife },
@@ -11,7 +11,7 @@ const [
 ] = await Promise.all([
   loadModule('./garden-life.js?v=3'),
   loadModule('./garden-context.js?v=3'),
-  loadModule('./garden-flora.js?v=9'),
+  loadModule('./garden-flora.js?v=10'),
   loadModule('./garden-upper-litter.js?v=10'),
   loadModule('./viewer.walk.js?v=10'),
 ]);
@@ -133,7 +133,7 @@ export async function createGarden(T, loader, onProgress, isCurrent = () => true
   const assetJobs = [
     () => new T.RGBELoader().loadAsync(new URL('./garden-light-pmrem.hdr', import.meta.url).href),
     () => new T.RGBELoader().loadAsync(new URL('./garden-reflections-pmrem.hdr', import.meta.url).href),
-    () => loader.loadAsync(new URL('./garden-shrub.glb?v=2', import.meta.url).href),
+    () => loader.loadAsync(new URL('./garden-shrub.glb?v=3', import.meta.url).href),
     () => loader.loadAsync(new URL('./garden-trees.glb', import.meta.url).href),
     () => loadTexture('./garden-grass.webp', true),
     () => loadTexture('./garden-grass-normal.jpg'),
@@ -162,14 +162,14 @@ export async function createGarden(T, loader, onProgress, isCurrent = () => true
     () => loadTexture('./garden-skylight.png?v=4'),
     () => loadTexture('./garden-west-render.webp', true),
     () => loadTexture('./garden-patio-reflection.webp', true),
-    () => loader.loadAsync(new URL('./garden-duck.glb?v=1', import.meta.url).href),
+    () => loader.loadAsync(new URL('./garden-duck.glb?v=2', import.meta.url).href),
   ];
   const assets = new Array(assetJobs.length);
   let nextAsset = 0;
   let loadedAssets = 0;
   let failure;
   onProgress?.(loadedAssets, assets.length);
-  await Promise.all(Array.from({length:4}, async () => {
+  await Promise.all(Array.from({length:6}, async () => {
     while (!failure && isCurrent() && nextAsset < assetJobs.length) {
       const cursor = nextAsset++;
       try {
@@ -1643,23 +1643,25 @@ export async function createGarden(T, loader, onProgress, isCurrent = () => true
     geometry.rotateX(-Math.PI / 2);
     geometry.translate((x0+x1)/2, 0, (z0+z1)/2);
     const {position: pos, uv} = geometry.attributes;
+    const points = pos.array;
     const ivyDistance=material===lawn ? new Float32Array(pos.count) : null;
     const bankOpening=ivyDistance ? new Float32Array(pos.count) : null;
     for (let i=0; i<pos.count; i++) {
-      const x=pos.getX(i), z=pos.getZ(i);
-      pos.setY(i,height(x,z));
+      const x=points[i*3], z=points[i*3+2];
+      points[i*3+1] = height(x,z);
       if(ivyDistance) {
         const depth=z-drapeToe(x);
         ivyDistance[i]=depth;
         if(x<12.5&&depth>-.72&&depth<1.01) bankOpening[i]=ivyEdgeOpening(x,depth);
       }
-      uv.setXY(i,x*.5,z*.5);
+      uv.array[i*2] = x*.5;
+      uv.array[i*2+1] = z*.5;
     }
     if(ivyDistance) {
-      geometry.setAttribute('ivyDistance',new T.Float32BufferAttribute(ivyDistance,1));
-      geometry.setAttribute('bankOpening',new T.Float32BufferAttribute(bankOpening,1));
+      geometry.setAttribute('ivyDistance',new T.BufferAttribute(ivyDistance,1));
+      geometry.setAttribute('bankOpening',new T.BufferAttribute(bankOpening,1));
     }
-    geometry.computeVertexNormals();
+    geometry.setAttribute('normal',new T.BufferAttribute(plantNormals(points, geometry.index.array),3));
     const mesh = new T.Mesh(geometry, material);
     mesh.receiveShadow = true;
     scene.add(mesh);
@@ -4587,39 +4589,9 @@ export async function createGarden(T, loader, onProgress, isCurrent = () => true
   squashVine(9.16,2.55,1.03,-.11,1.9,[.11,.05,.62],[[3,-.48,-.17,.18],[6,.55,-.24,.19],[9,-.47,.15,.13],[12,.31,.16,.17],[14,-.27,-.11,.12]]);
   vineParts.sort((a,b)=>a.age-b.age).forEach(part=>part.add());
 
-  let scannedSprigs;
-  shrub.scene.traverse(node => { if (node.isMesh) scannedSprigs = node; });
-  const ranges = [[-1.855,-1.67],[-1.60,-1.28],[-1.14,-.88],[-.50,-.22],[-.13,.14],[.47,.74]];
-  const scanGeo = scannedSprigs.geometry;
-  const scanPos = scanGeo.attributes.position;
-  const scanNormal = scanGeo.attributes.normal;
-  const scanUv = scanGeo.attributes.uv;
-  const scanIndex = scanGeo.index;
-  const forms = ranges.map(([min,max]) => {
-    const vertexMap = new Map();
-    const normals=[], positions=[], uv=[], indices=[];
-    for(let i=0;i<scanIndex.count;i+=3) {
-      const a=scanIndex.getX(i), b=scanIndex.getX(i+1), c=scanIndex.getX(i+2);
-      const center=(scanPos.getX(a)+scanPos.getX(b)+scanPos.getX(c))/3;
-      if(center<min || center>=max) continue;
-      for (const id of [a,b,c]) {
-        if (!vertexMap.has(id)) {
-          vertexMap.set(id,vertexMap.size);
-          positions.push(scanPos.getX(id)-(min+max)/2,scanPos.getY(id),scanPos.getZ(id));
-          normals.push(scanNormal.getX(id),scanNormal.getY(id),scanNormal.getZ(id));
-          uv.push(scanUv.getX(id),scanUv.getY(id));
-        }
-        indices.push(vertexMap.get(id));
-      }
-    }
-    const geometry=new T.BufferGeometry();
-    geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-    geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
-    geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    geometry.setIndex(indices);
-    return geometry;
-  });
-  const plantFinish = scannedSprigs.material;
+  // The six cuttings in the GLB are already centred on their stems.
+  const forms = shrub.scene.children.map(node => node.geometry);
+  const plantFinish = shrub.scene.children[0].material;
   plantFinish.envMapIntensity = .5;
   const [middlePot,nearPot]=returnFlowers;
   for(const [x,y,z,scale,n] of [[middlePot.x,planterCopingTop+middlePot.potHeight,planterCopingZ,.85,3],
@@ -7178,7 +7150,7 @@ export async function createGarden(T, loader, onProgress, isCurrent = () => true
   // the largest ivy bed cannot delay the loading animation or Cancel.
   function shadeCanopy(points, cover, start, end) {
     for(let i=start;i<end;i++) {
-      const x=points.getX(i), y=points.getY(i), z=points.getZ(i);
+      const x=points[i*3], y=points[i*3+1], z=points[i*3+2];
       let visibleSky=1;
       for (let j=0;j<canopyBounds.length;j++) {
         const {center,radiusSquared}=canopyBounds[j];
@@ -7197,7 +7169,7 @@ export async function createGarden(T, loader, onProgress, isCurrent = () => true
     const cover=new Uint8Array(points.count);
     for(let i=0;i<points.count;i+=32768) {
       await yieldBuild();
-      shadeCanopy(points,cover,i,Math.min(i+32768,points.count));
+      shadeCanopy(points.array,cover,i,Math.min(i+32768,points.count));
     }
     geometry.setAttribute('canopyCover',new T.BufferAttribute(cover,1,true));
   }
@@ -7619,18 +7591,10 @@ export async function createGarden(T, loader, onProgress, isCurrent = () => true
     camera.position.fromArray(overview.landscape.eye);
     camera.lookAt(...overview.landscape.target);
     camera.updateProjectionMatrix();
-    if (!await prepareGraphics(T, renderer, scene, camera, meshes, assetTextures, isCurrent, onProgress)) return false;
-    // Include the woodland buffers and shadow passes before showing the garden.
-    renderer.setScissor(0, 0, 1, 1);
-    renderer.setScissorTest(true);
-    try {
-      renderer.shadowMap.needsUpdate = true;
-      renderer.render(scene, camera);
-    } finally {
-      renderer.setScissorTest(false);
-      renderer.shadowMap.needsUpdate = true;
-    }
-    return true;
+    // Prime the woodland programs too, but let the real overview render
+    // the shadow map once with the correct visible layers. A scissored
+    // full-scene pass still transforms every vertex and casts every shadow.
+    return prepareGraphics(T, renderer, scene, camera, meshes, assetTextures, isCurrent, onProgress);
   }
   return { scene, far, setSeason, setTime, walk, viewpoints, overview, setOverview, prepareView, updateWind,
     hasPendingTextures, refineTexture, releaseResources };

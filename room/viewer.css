@@ -501,7 +501,8 @@ body:has(.inspector[open]) #items-dialog::backdrop { visibility: hidden; }
 }
 @keyframes loading { from { transform: translateX(-110%); } to { transform: translateX(210%); } }
 [data-load-phase="error"] { padding: 4px 4px 4px 18px; }
-[data-load-phase="error"] .load-track { display: none; }
+.startup[data-load-phase="manual"] { padding: 4px; }
+:is([data-load-phase="error"], [data-load-phase="manual"]) .load-track { display: none; }
 .startup p { margin: 0; }
 .quiet-button { padding: 0 15px; }
 .noscript { background: var(--panel); padding: 12px 18px; font-weight: 580; }

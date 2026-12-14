@@ -109,6 +109,37 @@ const airPodsLiners = new Set([
   'BMrXOQkCkALaVuj', 'QaOxXDvtuCyyhqA', // left and right buds
 ]);
 
+// Overlap the network trips with the flight. Bound both the number of
+// requests and the number of uploads a single studio frame can trigger.
+export async function streamDetails(jobs, signal, waitForIdle, redraw) {
+  const pending = [];
+  let next = 0, draining;
+  async function flush() {
+    while (pending.length && await waitForIdle(signal)) {
+      if (signal.aborted) return;
+      for (const apply of pending.splice(0, 4)) apply();
+      redraw();
+    }
+  }
+  async function worker() {
+    while (!signal.aborted && next < jobs.length) {
+      const load = jobs[next++];
+      let apply;
+      try {
+        apply = await load();
+      } catch {
+        // A missing refinement leaves that part at preview quality.
+        continue;
+      }
+      if (!apply || signal.aborted) continue;
+      pending.push(apply);
+      if (pending.length === 1) draining = flush();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, worker));
+  await draining;
+}
+
 function cloneModel(T, source, { paperBack, airPods, openCase = [], textureDetail, loadGeometry, studioMaterials, layout, finish }) {
   const meshes = Array.isArray(source) ? source : [];
   if (!Array.isArray(source)) source?.traverseVisible(node => {
@@ -223,50 +254,45 @@ function cloneModel(T, source, { paperBack, airPods, openCase = [], textureDetai
     showOpenCase: hasBothStates ? open => {
       for (const copy of objects) copy.visible = openCopies.has(copy) === open;
     } : undefined,
-    async loadDetails(signal, waitForIdle, onTexture) {
+    loadDetails(signal, waitForIdle, onTexture) {
       // The room copy stays pickable and lightweight. Only the studio swaps
       // geometry, and a failed or cancelled fetch leaves a usable preview.
+      const jobs = [];
       for (const [digest, parts] of meshGroups) {
-        if (!await waitForIdle(signal)) return;
-        try {
+        jobs.push(async () => {
           const full = await loadGeometry(digest, signal);
-          if (!await waitForIdle(signal)) return;
-          if (parts.some(({ index }) => !full[index]?.isBufferGeometry)) continue;
-          for (const { index, geometry, copy } of parts) {
-            if (copy.geometry !== full[index]) copy.geometry.dispose();
-            copy.geometry = full[index];
-            geometries.set(geometry, copy.geometry);
-          }
-          onTexture();
-        } catch {
-          if (signal.aborted) return;
-        }
+          if (parts.some(({ index }) => !full[index]?.isBufferGeometry)) return;
+          return () => {
+            for (const { index, geometry, copy } of parts) {
+              if (copy.geometry !== full[index]) copy.geometry.dispose();
+              copy.geometry = full[index];
+              geometries.set(geometry, copy.geometry);
+            }
+          };
+        });
       }
       let remaining = 9 * 1024 * 1024;
       for (const { detail, variants } of detailGroups.values()) {
         if (detail.pixels > remaining) continue;
-        if (!await waitForIdle(signal)) return;
-        let image;
-        try {
-          image = await detail.load(signal);
-        } catch {
-          if (signal.aborted) return;
-          continue;
-        }
-        if (!await waitForIdle(signal)) {
-          image.close?.();
-          return;
-        }
         remaining -= detail.pixels;
-        detailImages.push(image);
-        const source = new variants[0].source.constructor(image);
-        for (const duplicate of variants) {
-          duplicate.dispose();
-          duplicate.source = source;
-          duplicate.needsUpdate = true;
-        }
-        onTexture();
+        jobs.push(async () => {
+          const image = await detail.load(signal);
+          if (signal.aborted) {
+            image.close?.();
+            return;
+          }
+          detailImages.push(image);
+          return () => {
+            const source = new variants[0].source.constructor(image);
+            for (const duplicate of variants) {
+              duplicate.dispose();
+              duplicate.source = source;
+              duplicate.needsUpdate = true;
+            }
+          };
+        });
       }
+      return streamDetails(jobs, signal, waitForIdle, onTexture);
     },
     dispose() {
       for (const geometry of geometries.values()) geometry.dispose();
@@ -401,7 +427,7 @@ function fitPresentation(T, objects, camera, view) {
   return { target, radius, distance: Math.max(right + left, top + bottom) / 2 };
 }
 
-export function createObjectInspector(T) {
+export function createObjectInspector(T, reducedMotion) {
   const element = id => document.getElementById(id);
   const dialog = element('object-inspector');
   const viewport = element('inspector-viewport');
@@ -435,7 +461,6 @@ export function createObjectInspector(T) {
   let pressedBackdrop = false;
   const resize = new ResizeObserver(requestRender);
   const maxPitch = Math.PI / 2;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let quietUntil = 0;
 
   function onActivity() {
@@ -444,9 +469,9 @@ export function createObjectInspector(T) {
 
   async function waitForDetailIdle(signal) {
     do {
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await new Promise(resolve => requestAnimationFrame(resolve));
       if (signal.aborted) return false;
-    } while (pointers.size || session?.flight || session?.settling || document.hidden || performance.now() < quietUntil);
+    } while (pointers.size || session?.linking || session?.flight || session?.settling || document.hidden || performance.now() < quietUntil);
     return true;
   }
 
@@ -471,7 +496,6 @@ export function createObjectInspector(T) {
       session.openOnArrival = false;
       setCaseOpen(true);
     }
-    onActivity();
     requestRender();
   }
 
@@ -539,6 +563,16 @@ export function createObjectInspector(T) {
     frame = 0;
     if (!session || !dialog.open || document.hidden) return;
     const { renderer, scene, camera, model } = session;
+    // Let the browser paint and handle Escape while a new material links.
+    // Poll only this session. Closing the studio releases its materials.
+    if (session.linking) {
+      if (session.linking.some(program => !program.isReady())) {
+        requestRender();
+        return;
+      }
+      session.linking = null;
+      dialog.removeAttribute('aria-busy');
+    }
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
     if (!width || !height) return;
@@ -626,13 +660,7 @@ export function createObjectInspector(T) {
       if (!flight && !session.settling && Number.isFinite(delay)) detailAnimationTimer = setTimeout(requestRender, delay);
     }
     renderer.render(scene, camera);
-    if (!flight) {
-      if (!session.detail) {
-        session.detail = new AbortController();
-        model.loadDetails(session.detail.signal, waitForDetailIdle, requestRender);
-      }
-      return;
-    }
+    if (!flight) return;
     positionFlight(flight, progress, bounds, camera);
     if (flight.direction > 0 && t === 1) {
       finishTransition();
@@ -659,6 +687,7 @@ export function createObjectInspector(T) {
     renderer.domElement.classList.remove('inspector-flight');
     renderer.domElement.removeAttribute('style');
     dialog.classList.remove('inspector-travel');
+    dialog.removeAttribute('aria-busy');
     dialog.style.removeProperty('--inspector-dim');
     dialog.style.removeProperty('--inspector-reveal');
     session = null;
@@ -744,7 +773,7 @@ export function createObjectInspector(T) {
     clearTimeout(studioTimeout);
     if (studio && !studio.renderer.getContext().isContextLost()) return studio;
     disposeStudio();
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.toneMapping = T.ACESFilmicToneMapping;
     try {
       const environment = new T.Texture(probe);
@@ -936,6 +965,20 @@ export function createObjectInspector(T) {
     }
     showDetails(details, true);
     resize.observe(viewport);
+    // Let the first requests run while the driver builds its first studio
+    // pipelines. Applying the results still waits for the flight to land.
+    session.detail = new AbortController();
+    model.loadDetails(session.detail.signal, waitForDetailIdle, requestRender);
+    // A direct selection can beat the idle warm-up after a camera move.
+    // Start compilation alongside the download instead of blocking the
+    // first draw on the driver. Include both sides of transparent finishes.
+    const programs = renderer.info.programs;
+    const first = programs.length;
+    const materials = renderer.compile(scene, camera);
+    const pending = new Set(programs.slice(first));
+    for (const material of materials) pending.add(renderer.properties.get(material).currentProgram);
+    session.linking = [...pending].filter(program => program && !program.isReady());
+    if (session.linking.length) dialog.setAttribute('aria-busy', 'true');
     requestRender();
   }
 

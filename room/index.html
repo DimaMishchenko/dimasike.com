@@ -55,16 +55,16 @@
       document.head.append(shell);
     }
     </script>
-    <link rel="stylesheet" href="./viewer.css?v=50" />
-    <link rel="stylesheet" href="./inspector.css?v=11" />
-    <link rel="modulepreload" href="./viewer.js?v=184" />
+    <link rel="stylesheet" href="./viewer.css?v=51" />
+    <link rel="stylesheet" href="./inspector.css?v=12" />
+    <link rel="modulepreload" href="./viewer.js?v=186" />
     <link rel="modulepreload" href="./load-module.js?v=1" />
     <link rel="modulepreload" href="./viewer.catalog.js?v=16" />
-    <link rel="modulepreload" href="./viewer.navigation.js?v=10" />
+    <link rel="modulepreload" href="./viewer.navigation.js?v=11" />
     <link rel="modulepreload" href="./viewer.inventory.js?v=19" />
     <link rel="modulepreload" href="./viewer.monitor.js?v=5" />
     <link rel="modulepreload" href="./viewer.model.js?v=15" />
-    <link rel="modulepreload" href="./viewer.render-batch.js?v=14" />
+    <link rel="modulepreload" href="./viewer.render-batch.js?v=16" />
     <link rel="modulepreload" href="./viewer.lighting.js?v=23" />
     <link rel="modulepreload" href="./viewer.curtains.js?v=5" />
     <link rel="modulepreload" href="./viewer.foil.js?v=2" />
@@ -191,7 +191,7 @@
         <progress id="download-progress" max="1" aria-label="Room download progress" hidden></progress>
         <button class="quiet-button" id="retry-start" type="button" hidden>Retry 3D</button>
       </div>
-      <section class="viewer" id="viewer" data-model-preview="room-preview-e2ddea815d9a63f944f92f63f56ad5ad2e0854bd287a5ca307b4bec6f3499247.glb.gz" aria-label="Interactive room" hidden>
+      <section class="viewer" id="viewer" data-model-preview="room-preview-1b4f3ea40b6e4f4e4c6d1a79a25bbb31f2154f609140957f54a27d999ccf5e28.glb.gz" aria-label="Interactive room" hidden>
         <div class="canvas-host" id="canvas-host"></div>
         <img class="garden-preview" id="garden-preview" alt="" hidden />
         <canvas class="scene-bridge" id="scene-bridge" aria-hidden="true" hidden></canvas>
@@ -292,7 +292,7 @@
       </div>
     </dialog>
     <script type="module">
-      const viewer = import(new URL('./viewer.js?v=184', document.baseURI).href);
+      const viewer = import(new URL('./viewer.js?v=186', document.baseURI).href);
       // A tap during the initial module download should still open the desktop.
       document.getElementById('open-desktop').addEventListener('click', () => {
         viewer.then(module => module.openDesktop(), () => location.assign(new URL('../about.html', document.baseURI)));
